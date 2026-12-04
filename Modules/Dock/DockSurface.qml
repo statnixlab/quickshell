@@ -1204,7 +1204,11 @@ PanelWindow {
             item: root.filePopupActive && !DockService.fileDragActive ? content : null
         }
         Region {
-            item: root.shown ? band : null
+            // Region.item does not observe Translate animation steps.
+            x: Math.floor(band.x + hideTranslation.x)
+            y: Math.floor(band.y + hideTranslation.y)
+            width: root.shown ? Math.ceil(band.x + hideTranslation.x + band.width) - x : 0
+            height: root.shown ? Math.ceil(band.y + hideTranslation.y + band.height) - y : 0
         }
         Region {
             item: root.shown ? edgeTrigger : null
