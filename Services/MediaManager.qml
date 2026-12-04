@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.Mpris
+import org.kde.plasma.workspace.dbus as DBus
 
 Item {
     id: root
@@ -24,17 +25,52 @@ Item {
         return list.length > 0 ? list[0] : null;
     }
 
-    // One shared, low-frequency position tick feeds all media surfaces. MPRIS
-    // implementations do not need a separate QML polling loop per consumer.
     property real currentPosition: 0
+    readonly property string service: active?.dbusName ?? ""
+    readonly property bool samplePosition: service.startsWith("org.mpris.MediaPlayer2.splayer.") || service
+                                           === "org.mpris.MediaPlayer2.splayer"
+    property int positionGeneration: 0
+    property bool readingPosition: false
+
+    function resetPosition() {
+        ++positionGeneration;
+        readingPosition = false;
+        currentPosition = 0;
+        refreshPosition();
+    }
 
     function refreshPosition() {
         const player = root.active;
-        root.currentPosition = player ? Math.max(0, Number(player.position) || 0) : 0;
+        if (!root.samplePosition) {
+            root.currentPosition = player ? Math.max(0, Number(player.position) || 0) : 0;
+            return;
+        }
+        if (root.readingPosition)
+            return;
+        // SPlayer can remain Playing while its audio is buffering. Read its
+        // reported playhead instead of advancing Quickshell's local estimate.
+        const generation = root.positionGeneration;
+        root.readingPosition = true;
+        DBus.SessionBus.asyncCall({
+                                      service: root.service,
+                                      path: "/org/mpris/MediaPlayer2",
+                                      iface: "org.freedesktop.DBus.Properties",
+                                      member: "Get",
+                                      arguments: ["org.mpris.MediaPlayer2.Player", "Position"]
+                                  }, reply => {
+                                      if (generation !== root.positionGeneration)
+                                          return;
+                                      root.readingPosition = false;
+                                      const seconds = Number(reply.value) / 1000000;
+                                      if (Number.isFinite(seconds) && seconds >= 0)
+                                          root.currentPosition = seconds;
+                                  }, () => {
+                                      if (generation === root.positionGeneration)
+                                          root.readingPosition = false;
+                                  });
     }
 
-    onActiveChanged: root.refreshPosition()
-    Component.onCompleted: root.refreshPosition()
+    onServiceChanged: root.resetPosition()
 
     Timer {
         interval: 250
@@ -42,9 +78,8 @@ Item {
         triggeredOnStart: true
         running: root.active !== null
         onTriggered: {
-            const player = root.active;
-            if (player && player.positionChanged)
-                player.positionChanged();
+            if (!root.samplePosition)
+                root.active.positionChanged();
             root.refreshPosition();
         }
     }
@@ -55,6 +90,9 @@ Item {
 
         function onPositionChanged() {
             root.refreshPosition();
+        }
+        function onUniqueIdChanged() {
+            root.resetPosition();
         }
         function onLengthChanged() {
             root.refreshPosition();
