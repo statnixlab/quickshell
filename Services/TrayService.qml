@@ -101,14 +101,35 @@ Singleton {
         return keys.length === 1 && DockBadgeService.countFor(keys[0]) > 0;
     }
 
-    function getTooltipForItem(item) {
+    // Electron trays (QQ and others) export only a generic chrome_status_icon_*
+    // ID with an empty title and tooltip; the owner process must name them.
+    function needsOwnerName(item) {
+        return !!item && String(item.id || "").startsWith("chrome_status_icon_") && !item.title &&
+                !item.tooltipTitle;
+    }
+
+    function applicationNameForProcess(processName) {
+        const name = String(processName || "").trim().toLowerCase();
+        if (!name)
+            return "";
+        for (const application of ApplicationService.applications) {
+            const id = String(application.id || "").replace(/\.desktop$/i, "").toLowerCase();
+            const startupClass = String(application.startupClass || "").toLowerCase();
+            if (id === name || startupClass === name)
+                return String(application.name || processName);
+        }
+        return String(processName);
+    }
+
+    function getTooltipForItem(item, ownerName) {
         if (!item)
             return qsTr("Tray");
 
+        const fallback = ownerName && root.needsOwnerName(item) ? ownerName : item.id;
         let result = item.tooltipTitle && item.tooltipTitle.length > 0 ? item.tooltipTitle : (item.title
                                                                                               && item.title.length
                                                                                               > 0 ? item.title :
-                                                                                                    item.id);
+                                                                                                    fallback);
 
         if (item.tooltipDescription && item.tooltipDescription.length > 0)
             result += " • " + item.tooltipDescription;

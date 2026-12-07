@@ -23,6 +23,7 @@ MouseArea {
     property bool pinned: true
     property int activationPid: 0
     property string activationProcessName: ""
+    property string ownerName: ""
     property bool activationPending: false
     property bool dragActive: false
     property point lastDragGlobalPosition: Qt.point(0, 0)
@@ -296,8 +297,34 @@ MouseArea {
         }
     }
 
+    onContainsMouseChanged: {
+        if (!root.containsMouse || root.ownerName || nameLookup.running || !TrayService.needsOwnerName(
+                    root.modelData))
+            return;
+        nameLookup.command = ["python3", Paths.systemScriptsDir + "/tray-owner.py", JSON.stringify({
+                                                                                                       id: root.modelData.id
+                                                                                                           || "",
+                                                                                                       title: "",
+                                                                                                       tooltipTitle:
+                                                                                                       ""
+                                                                                                   })];
+        nameLookup.running = true;
+    }
+
+    Process {
+        id: nameLookup
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const owner = JSON.parse(text);
+                    root.ownerName = TrayService.applicationNameForProcess(owner.processName);
+                } catch (error) {}
+            }
+        }
+    }
+
     PopupToolTip {
         extraVisibleCondition: root.containsMouse && !root.dragActive
-        text: TrayService.getTooltipForItem(root.modelData)
+        text: TrayService.getTooltipForItem(root.modelData, root.ownerName)
     }
 }
