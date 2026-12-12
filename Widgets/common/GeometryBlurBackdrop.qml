@@ -14,6 +14,7 @@ PanelWindow {
     required property string surfaceNamespace
     property point surfaceOffset: Qt.point(0, 0)
     property bool active: true
+    property bool compositorEnabled: BlurService.enabled
     readonly property var sourceWindow: sourceItem ? sourceItem.Window.window : null
     property point sourcePosition: Qt.point(0, 0)
     property bool positionReady: false
@@ -24,10 +25,7 @@ PanelWindow {
         const position = sourceItem.mapToItem(sourceWindow.contentItem, 0, 0);
         sourcePosition = Qt.point(position.x + surfaceOffset.x, position.y + surfaceOffset.y);
         positionReady = true;
-        requestFrame();
-    }
 
-    function requestFrame() {
         // This window has no painted content. Commit geometry changes even
         // when the scene graph otherwise has no new damage to draw.
         const window = root.contentItem.Window.window;
@@ -49,7 +47,7 @@ PanelWindow {
     }
 
     screen: targetScreen
-    visible: active && BlurService.enabled && positionReady && sourceWindow && sourceWindow.visible
+    visible: active && compositorEnabled && positionReady && sourceWindow && sourceWindow.visible
              && sourceItem.visible && sourceItem.width > 0 && sourceItem.height > 0
     color: "transparent"
     implicitWidth: Math.max(1, Math.floor(sourceItem.width))

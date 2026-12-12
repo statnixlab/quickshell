@@ -8,10 +8,11 @@ import qs.Services
 Item {
     id: root
 
-    property color fillColor: BlurService.backgroundColor(Appearance.colors.colLayer0)
+    property color fillColor: Appearance.applyAlpha(Appearance.colors.colLayer0,
+                                                    PersonalizationConfig.barBackgroundOpacity)
     property real cornerRadius: height / 2
     property real shadowPadding: 24
-    property bool shadowEnabled: true
+    property bool shadowEnabled: PersonalizationConfig.barShadowEnabled
     readonly property string contextualEdge: findContextEdge(root.parent)
 
     function findContextEdge(item) {

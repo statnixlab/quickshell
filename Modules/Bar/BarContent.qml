@@ -77,6 +77,7 @@ Item {
             targetScreen: root.screen
             surfaceOffset: root.surfaceOffset
             surfaceNamespace: "clavis-bar-backdrop"
+            compositorEnabled: BlurService.barEnabled
             active: sourceItem && sourceItem.backgroundVisible !== false && (sourceItem.blurFillOpacity
                                                                              === undefined
                                                                              || sourceItem.blurFillOpacity

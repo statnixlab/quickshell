@@ -97,6 +97,77 @@ StyledFlickable {
         }
 
         SettingsSection {
+            id: backgroundSection
+            Layout.fillWidth: true
+            flat: true
+            title: backgroundAnchor.title
+            iconName: "blur_on"
+
+            SettingsSearchAnchor {
+                id: backgroundAnchor
+                target: backgroundSection
+                declaration:
+                    '{"id":"general.bar.section.background","route":"general.bar","title":"Bar background","context":"GeneralBarPage","icon":"blur_on","aliases":["opacity","transparency","blur","shadow"]}'
+            }
+
+            SettingsRow {
+                Layout.fillWidth: true
+                title: qsTr("Follow panel settings")
+                trailing: StyledSwitch {
+                    checked: PersonalizationConfig.barFollowPanelEffects
+                    Accessible.name: qsTr("Follow panel settings")
+                    onToggled: PersonalizationConfig.setBarEffects({
+                                                                       followPanels: checked
+                                                                   })
+                }
+            }
+
+            GeneralSliderSetting {
+                title: qsTr("Background opacity")
+                enabled: !PersonalizationConfig.barFollowPanelEffects
+                from: 0
+                to: 100
+                stepSize: 1
+                suffix: "%"
+                value: PersonalizationConfig.barBackgroundOpacity * 100
+                onMoved: value => PersonalizationConfig.setBarEffects({
+                                                                          opacity: value / 100
+                                                                      }, !pressed)
+                onCommitted: PersonalizationConfig.save()
+            }
+
+            SettingsRow {
+                Layout.fillWidth: true
+                title: qsTr("Background blur")
+                trailing: StyledSwitch {
+                    enabled: !PersonalizationConfig.barFollowPanelEffects && BlurService.available
+                             && PersonalizationConfig.barBackgroundOpacity > 0
+                             && PersonalizationConfig.barBackgroundOpacity < 1
+                    checked: BlurService.barEnabled && PersonalizationConfig.barBackgroundOpacity < 1
+                    Accessible.name: qsTr("Background blur")
+                    onToggled: PersonalizationConfig.setBarEffects({
+                                                                       blur: checked
+                                                                   })
+                }
+            }
+
+            SettingsRow {
+                Layout.fillWidth: true
+                title: qsTr("Show shadow")
+                trailing: StyledSwitch {
+                    enabled: !PersonalizationConfig.barFollowPanelEffects
+                             && PersonalizationConfig.barBackgroundOpacity > 0
+                    checked: PersonalizationConfig.barShadowEnabled
+                             && PersonalizationConfig.barBackgroundOpacity > 0
+                    Accessible.name: qsTr("Show shadow")
+                    onToggled: PersonalizationConfig.setBarEffects({
+                                                                       shadow: checked
+                                                                   })
+                }
+            }
+        }
+
+        SettingsSection {
             id: sizeSection
             Layout.fillWidth: true
             flat: true

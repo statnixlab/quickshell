@@ -20,6 +20,12 @@ Item {
     property bool backgroundBlurActive: true
     property bool cutoutVisible: false
     property color surfaceColor: Appearance.colors.colLayer0
+    readonly property bool barEffects: PersonalizationConfig.keystoneUsesBarEffects
+    readonly property real barOpacity: barEffects ? PersonalizationConfig.barBackgroundOpacity :
+                                                    surfaceColor.a
+    readonly property bool barShadow: !barEffects || PersonalizationConfig.barShadowEnabled
+    readonly property bool splitBackground: barEffects && (!barShadow || Math.abs(barOpacity - surfaceColor.a)
+                                                           > 0.0001)
     readonly property bool horizontal: edge === "top" || edge === "bottom"
     readonly property real length: mainBar.contentLength
     readonly property real screenMargin: attached ? 0 : PersonalizationConfig.keystoneEdgeSpacing
@@ -222,7 +228,8 @@ Item {
         targetScreen: root.screen
         edge: root.edge
         attached: root.attached
-        active: root.backgroundBlurActive && root.surfaceColor.a < 1
+        compositorEnabled: root.barEffects ? BlurService.barEnabled : BlurService.enabled
+        active: root.backgroundBlurActive && root.barOpacity < 1
     }
 
     Item {
@@ -314,19 +321,29 @@ Item {
         property real radius: 0
     }
 
-    Item {
-        id: morphSurface
+    // Keep the original single pass unless the two surfaces need different effects.
+    MorphShader {
+        surfacePart: root.splitBackground ? 1 : 0
+        opacity: root.barOpacity
+        drawShadow: root.barShadow
+    }
+    MorphShader {
+        visible: root.splitBackground && root.progress > 0
+        surfacePart: 2
+        opacity: root.surfaceColor.a
+        drawShadow: true
+    }
+
+    component MorphShader: ShaderEffect {
+        required property real surfacePart
+        required property bool drawShadow
+
         x: -24
         y: -24
         width: root.width + 48
         height: root.height + 48
-        // Render opaque once, then apply the configured alpha to the combined
-        // surface and its shadow, preserving translucent shell backgrounds.
-        opacity: root.surfaceColor.a
-        // Compose the shape once and shadow its rendered texture. Capturing a
-        // second live MorphShader as a DropShadow source leaves a stale pill
-        // under the clock on the collapsed full-display bar.
-        layer.enabled: true
+        // Shadow each rendered texture directly, without a second live capture.
+        layer.enabled: visible && drawShadow
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowBlur: 1
@@ -337,11 +354,6 @@ Item {
             autoPaddingEnabled: true
         }
 
-        MorphShader {}
-    }
-
-    component MorphShader: ShaderEffect {
-        anchors.fill: parent
         property vector2d resolution: Qt.vector2d(width, height)
         property color fillColor: Qt.rgba(root.surfaceColor.r, root.surfaceColor.g, root.surfaceColor.b, 1)
         property vector2d mainCenter: Qt.vector2d(mainBar.x + mainBar.width / 2 + 24, mainBar.y

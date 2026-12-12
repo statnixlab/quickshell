@@ -533,7 +533,7 @@ Variants {
                         visible: false
                     }
                     DropShadow {
-
+                        visible: !root.useCompactBarEffects || PersonalizationConfig.barShadowEnabled
                         anchors.fill: shadowSource
                         source: shadowTexture
                         horizontalOffset: keystoneWindow.leftEdge ? 6 : keystoneWindow.rightEdge ? -6 : 0
@@ -942,10 +942,13 @@ Variants {
                     return height + (NotificationManager.normalActions(notif).length > 0 ? 104 : 64);
                 }, 0) + Math.max(0, NotificationManager.popupList.length - 1) * 10
                 readonly property real blurFillOpacity: color.a
-                property color color: BlurService.backgroundColor(mediaWidget.visible
-                                                                  && mediaWidget.coverColors
-                                                                  ? mediaWidget.surfaceColor :
-                                                                    Appearance.colors.colLayer0)
+                readonly property bool useCompactBarEffects: !styleSurface.fullDisplay && isCollapsedMode
+                                                             && PersonalizationConfig.keystoneUsesBarEffects
+                readonly property color baseColor: mediaWidget.visible && mediaWidget.coverColors
+                                                   ? mediaWidget.surfaceColor : Appearance.colors.colLayer0
+                property color color: useCompactBarEffects ? Appearance.applyAlpha(baseColor,
+                                                                                   PersonalizationConfig.barBackgroundOpacity) :
+                                                             BlurService.backgroundColor(baseColor)
                 readonly property QtObject activeLayout: keystoneWindow.horizontalEdge ? horizontalLayout :
                                                                                          verticalLayout
                 readonly property real recordingVisualWidth: styleSurface.splitRecording
@@ -2095,8 +2098,10 @@ Variants {
             }
 
             CompositorBlurRegion {
+                compositorEnabled: root.useCompactBarEffects ? BlurService.barEnabled : BlurService.enabled
                 blurEnabled: keystoneWindow.showSurface && keystoneWindow.revealProgress >= 1 && (
-                                 styleSurface.fullDisplay || !root.isCollapsedMode)
+                                 styleSurface.fullDisplay || !root.isCollapsedMode
+                                 || root.useCompactBarEffects)
                 targetWindow: keystoneWindow
                 backgroundItem: styleSurface.fullDisplay || root.useRecordingBlurRegions ? null : root
                 additionalBackgroundItems: styleSurface.fullDisplay && fullFrame.item

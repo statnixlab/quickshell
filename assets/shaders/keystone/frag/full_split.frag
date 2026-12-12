@@ -20,6 +20,7 @@ layout(std140, binding = 0) uniform buf {
     float cutoutRadius;
     float attached;
     vec2 inwardDirection;
+    float surfacePart; // 0: fused, 1: persistent bar, 2: expanded panel
 } ubuf;
 
 float roundedBoxDistance(vec2 point, vec2 halfSize, float radius)
@@ -62,6 +63,11 @@ void main()
 {
     vec2 pixel = qt_TexCoord0 * ubuf.resolution;
     float mainDistance = mainBarDistance(pixel - ubuf.mainCenter);
+    float mainAlpha = 1.0 - smoothstep(-ubuf.edgeSoftness, ubuf.edgeSoftness, mainDistance);
+    if (ubuf.surfacePart == 1.0) {
+        fragColor = ubuf.fillColor * mainAlpha * ubuf.qt_Opacity;
+        return;
+    }
     float satelliteDistance = roundedBoxDistance(
         pixel - ubuf.satelliteCenter,
         ubuf.satelliteSize * 0.5,
@@ -112,5 +118,8 @@ void main()
         distanceToSurface
     );
 
+    // The popup owns the animated neck, but never paints over the clock.
+    if (ubuf.surfacePart == 2.0)
+        alpha = max(0.0, alpha - mainAlpha);
     fragColor = ubuf.fillColor * alpha * ubuf.qt_Opacity;
 }

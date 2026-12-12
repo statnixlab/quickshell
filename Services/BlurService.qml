@@ -13,6 +13,13 @@ Singleton {
     property bool compositorSupported: false
     readonly property bool available: root.runningOnNiri && root.compositorSupported
     readonly property bool enabled: root.available && PersonalizationConfig.shellBlurEnabled
+    // Zero is a clear bar in independent mode, even with blur selected.
+    readonly property bool barEnabled: PersonalizationConfig.barFollowPanelEffects ? root.enabled :
+                                                                                     root.available
+                                                                                     && PersonalizationConfig.barBlurEnabled
+                                                                                     && PersonalizationConfig.barBackgroundOpacity
+                                                                                     > 0 && PersonalizationConfig.barBackgroundOpacity
+                                                                                     < 1
     readonly property bool xray: PersonalizationConfig.shellBlurXray
     readonly property bool integrationBusy: NiriConfigService.busy && NiriConfigService.activeFeature
                                             === "effects"

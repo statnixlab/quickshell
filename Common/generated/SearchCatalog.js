@@ -1694,6 +1694,25 @@ var catalog = {
     },
     {
       "aliases": [
+        "opacity",
+        "transparency",
+        "blur",
+        "shadow"
+      ],
+      "anchor": true,
+      "context": "GeneralBarPage",
+      "icon": "blur_on",
+      "id": "general.bar.section.background",
+      "path": [
+        "general",
+        "bar"
+      ],
+      "route": "general.bar",
+      "source": "GeneralBarPage.qml",
+      "title": "Bar background"
+    },
+    {
+      "aliases": [
         "Layout height",
         "Layout width",
         "Bar height",
@@ -2797,6 +2816,7 @@ function title(id) {
     case "general.displays.gamma.section.schedule": return qsTranslate("GammaControlPage", "Schedule");
     case "general.displays.gamma.section.current-status": return qsTranslate("GammaControlPage", "Current status");
     case "general.bar.section.position": return qsTranslate("GeneralBarPage", "Position");
+    case "general.bar.section.background": return qsTranslate("GeneralBarPage", "Bar background");
     case "general.bar.section.size": return qsTranslate("GeneralBarPage", "Size");
     case "general.bar.section.size-spacing": return qsTranslate("GeneralBarPage", "Size and spacing");
     case "general.bar.section.components": return qsTranslate("GeneralBarPage", "Components");

@@ -380,6 +380,15 @@ Singleton {
     property var keystoneKeyholeCards: root.defaultKeystoneKeyholeCards.slice()
     property bool barEnabled: true
     property bool barOverlay: false
+    // Leave older profiles untouched until the first independent adjustment.
+    property var barEffects: null
+    readonly property bool barFollowPanelEffects: !barEffects || barEffects.followPanels
+    readonly property real barBackgroundOpacity: barFollowPanelEffects ? shellBackgroundOpacity :
+                                                                         barEffects.opacity
+    readonly property bool barBlurEnabled: barFollowPanelEffects ? shellBlurEnabled : barEffects.blur
+    readonly property bool barShadowEnabled: barFollowPanelEffects || barEffects.shadow
+    readonly property bool keystoneUsesBarEffects: !barFollowPanelEffects && barEnabled && keystonePosition
+                                                   === barPosition
     property bool barShowNames: false
     property bool barShowValues: false
     property int barExclusiveZoneOffset: 0
@@ -1531,6 +1540,20 @@ Singleton {
         setValue("shellBlurXray", !!value);
     }
 
+    function normalizedBarEffects(values) {
+        return {
+            followPanels: values.followPanels !== false,
+            opacity: normalizedBoundedReal(values.opacity, root.shellBackgroundOpacity, 0, 1),
+            blur: typeof values.blur === "boolean" ? values.blur : root.shellBlurEnabled,
+            shadow: values.shadow !== false
+        };
+    }
+
+    function setBarEffects(changes, persist = true) {
+        const values = Object.assign({}, root.barEffects, changes);
+        setValue("barEffects", normalizedBarEffects(values), persist);
+    }
+
     function setDashboardSidebarSide(value) {
         const side = SidebarPolicy.normalizeSide(value, "left");
         if (side !== root.dashboardSidebarSide)
@@ -2008,6 +2031,7 @@ Singleton {
             "bar": {
                 "enabled": root.barEnabled,
                 "overlay": root.barOverlay,
+                "effects": root.barEffects || undefined,
                 "showNames": root.barShowNames,
                 "showValues": root.barShowValues,
                 "dimensions": root.panelDimensions("bar"),
@@ -2165,6 +2189,9 @@ Singleton {
         root.horizontalClockDigits = root.normalizedHorizontalClockDigits(horizontalClock.digits);
         root.barEnabled = typeof bar.enabled === "boolean" ? bar.enabled : true;
         root.barOverlay = typeof bar.overlay === "boolean" ? bar.overlay : false;
+        root.barEffects = bar.effects && typeof bar.effects === "object" && !Array.isArray(bar.effects) ? normalizedBarEffects(
+                                                                                                              bar.effects) :
+                                                                                                          null;
         root.barShowNames = typeof bar.showNames === "boolean" ? bar.showNames : false;
         root.barShowValues = typeof bar.showValues === "boolean" ? bar.showValues : false;
         root.restorePanelDimensions("bar", bar.dimensions);
