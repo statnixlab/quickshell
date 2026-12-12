@@ -115,6 +115,7 @@ Item {
 
         anchors.fill: parent
         route: root.currentSection
+        retainedRoute: "overview"
         navigationDepth: root.currentSection === "overview" ? 0 : (root.currentSection === "bluetooth-device"
                                                                    || root.currentSection
                                                                    === "bluetooth-pairing" ? 2 : 1)

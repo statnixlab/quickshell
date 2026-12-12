@@ -425,7 +425,7 @@ Singleton {
         }
     }
 
-    function setBackgroundOpacity(value) {
+    function setBackgroundOpacity(value, persist = true) {
         const normalized = DockModel.option("backgroundOpacity", value);
         if (!root.ready || normalized === undefined)
             return false;
@@ -437,7 +437,8 @@ Singleton {
                                           backgroundOpacity: normalized,
                                           followPanelOpacity: false
                                       });
-        root.save();
+        if (persist)
+            root.save();
         return true;
     }
 
@@ -446,7 +447,7 @@ Singleton {
                            root.effectiveBackgroundOpacity);
     }
 
-    function setOption(name, value) {
+    function setOption(name, value, persist = true) {
         const normalized = DockModel.option(name, value);
         if (!root.ready || normalized === undefined)
             return false;
@@ -455,8 +456,11 @@ Singleton {
         const next = Object.assign({}, root._options);
         next[name] = normalized;
         root._options = next;
-        root.rebuild();
-        root.save();
+        // Appearance changes do not change the application or window list.
+        if (name === "showRecent")
+            root.rebuild();
+        if (persist)
+            root.save();
         return true;
     }
 

@@ -122,9 +122,8 @@ StyledFlickable {
                 stepSize: 2
                 suffix: " px"
                 value: DockService.iconSize
-                onMoved: value => {
-                    return DockService.setOption("iconSize", value);
-                }
+                onMoved: value => DockService.setOption("iconSize", value, !pressed)
+                onCommitted: DockService.save()
             }
 
             SettingsRow {
@@ -147,9 +146,8 @@ StyledFlickable {
                 stepSize: 5
                 suffix: "%"
                 value: DockService.magnificationScale * 100
-                onMoved: value => {
-                    return DockService.setOption("magnificationScale", value / 100);
-                }
+                onMoved: value => DockService.setOption("magnificationScale", value / 100, !pressed)
+                onCommitted: DockService.save()
             }
         }
 
@@ -230,7 +228,8 @@ StyledFlickable {
                 stepSize: 1
                 suffix: "%"
                 value: DockService.effectiveBackgroundOpacity * 100
-                onMoved: value => DockService.setBackgroundOpacity(value / 100)
+                onMoved: value => DockService.setBackgroundOpacity(value / 100, !pressed)
+                onCommitted: DockService.save()
             }
 
             GeneralSliderSetting {
@@ -240,7 +239,8 @@ StyledFlickable {
                 stepSize: 1
                 suffix: " px"
                 value: DockService.cornerRadius
-                onMoved: value => DockService.setOption("cornerRadius", value)
+                onMoved: value => DockService.setOption("cornerRadius", value, !pressed)
+                onCommitted: DockService.save()
             }
 
             SettingsRow {
@@ -426,7 +426,8 @@ StyledFlickable {
                 stepSize: 8
                 suffix: " px"
                 value: DockService.previewSize
-                onMoved: value => DockService.setOption("previewSize", value)
+                onMoved: value => DockService.setOption("previewSize", value, !pressed)
+                onCommitted: DockService.save()
             }
         }
     }

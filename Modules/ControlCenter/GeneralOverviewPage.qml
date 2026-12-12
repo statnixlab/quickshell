@@ -37,6 +37,7 @@ StyledFlickable {
                 Layout.fillWidth: true
                 iconName: "dock_to_bottom"
                 text: SpotlightCatalog.title("general.bar")
+                description: qsTr("Screen edge, floating mode, size and spacing")
                 trailingIconName: "chevron_right"
                 onClicked: root.sectionRequested("bar")
             }
@@ -54,6 +55,7 @@ StyledFlickable {
                 Layout.fillWidth: true
                 iconName: "side_navigation"
                 text: SpotlightCatalog.title("general.sidebar")
+                description: qsTr("Position, desktop card layout and clock style")
                 trailingIconName: "chevron_right"
                 onClicked: root.sectionRequested("sidebar")
             }
@@ -62,6 +64,7 @@ StyledFlickable {
                 Layout.fillWidth: true
                 iconName: "search"
                 text: "Spotlight"
+                description: qsTr("App layout and order, web search and clipboard history")
                 trailingIconName: "chevron_right"
                 onClicked: root.sectionRequested("spotlight")
             }
@@ -70,6 +73,7 @@ StyledFlickable {
                 Layout.fillWidth: true
                 iconName: "blur_on"
                 text: SpotlightCatalog.title("general.effects")
+                description: qsTr("Opacity and blur strength for panels and windows")
                 trailingIconName: "chevron_right"
                 onClicked: root.sectionRequested("effects")
             }
@@ -118,6 +122,7 @@ StyledFlickable {
                 Layout.fillWidth: true
                 iconName: "monitor"
                 text: SpotlightCatalog.title("general.displays")
+                description: qsTr("Resolution, refresh rate, scaling and night mode")
                 trailingIconName: "chevron_right"
                 onClicked: root.sectionRequested("displays")
             }
@@ -173,6 +178,7 @@ StyledFlickable {
                 Layout.fillWidth: true
                 iconName: "keyboard"
                 text: SpotlightCatalog.title("general.shortcuts")
+                description: qsTr("Key bindings, custom actions and conflict checks")
                 trailingIconName: "chevron_right"
                 onClicked: root.sectionRequested("shortcuts")
             }
@@ -181,6 +187,7 @@ StyledFlickable {
                 Layout.fillWidth: true
                 iconName: "language"
                 text: SpotlightCatalog.title("general.language-region")
+                description: qsTr("Interface language, weather location, units and time zone")
                 trailingIconName: "chevron_right"
                 onClicked: root.sectionRequested("language-region")
             }
@@ -212,7 +219,7 @@ StyledFlickable {
                     if (BluetoothService.connectedDevices.length > 1)
                         return qsTr("%1 devices connected").arg(BluetoothService.connectedDevices.length);
 
-                    return "";
+                    return qsTr("No Bluetooth devices connected");
                 }
                 trailingIconName: "chevron_right"
                 onClicked: root.sectionRequested("connected-devices")
@@ -235,6 +242,7 @@ StyledFlickable {
                 Layout.fillWidth: true
                 iconName: "rocket_launch"
                 text: SpotlightCatalog.title("general.autostart")
+                description: qsTr("Apps that start when you sign in")
                 trailingIconName: "chevron_right"
                 onClicked: root.sectionRequested("autostart")
             }
@@ -243,6 +251,7 @@ StyledFlickable {
                 Layout.fillWidth: true
                 iconName: "apps"
                 text: SpotlightCatalog.title("general.default-apps")
+                description: qsTr("Browser, email, file manager and media players")
                 trailingIconName: "chevron_right"
                 onClicked: root.sectionRequested("default-apps")
             }

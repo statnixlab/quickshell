@@ -13,8 +13,10 @@ ColumnLayout {
     property real to: 1
     property real stepSize: 1
     property string suffix: ""
+    readonly property bool pressed: slider.pressed
 
     signal moved(real value)
+    signal committed
 
     Layout.fillWidth: true
     spacing: Metrics.spacingXS
@@ -60,6 +62,8 @@ ColumnLayout {
     }
 
     MaterialSlider {
+        id: slider
+
         Layout.fillWidth: true
         Layout.minimumHeight: implicitHeight
         Layout.preferredHeight: implicitHeight
@@ -72,6 +76,7 @@ ColumnLayout {
         valueFormatter: sliderValue => {
             return Math.round(sliderValue).toString() + root.suffix;
         }
-        onMoved: root.moved(Math.round(value))
+        onMoved: value => root.moved(Math.round(value))
+        onCommitted: root.committed()
     }
 }

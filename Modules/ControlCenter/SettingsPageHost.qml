@@ -8,6 +8,7 @@ Item {
 
     property url source
     property string route: ""
+    property string retainedRoute: ""
     property int navigationDepth: 0
     property bool presentationActive: false
     property Component headerComponent: null
@@ -16,6 +17,7 @@ Item {
                                   === null
     property var currentLayer: null
     property var pendingLayer: null
+    property var retainedLayer: null
 
     signal loaded
 
@@ -26,6 +28,12 @@ Item {
         }
         if (!source.toString().length || (currentLayer && currentLayer.pageSource === source))
             return;
+        if (retainedLayer && retainedLayer.pageSource === source && retainedLayer.route === route) {
+            pendingLayer = retainedLayer;
+            retainedLayer = null;
+            present(pendingLayer);
+            return;
+        }
         const next = pageComponent.createObject(root, {
                                                     route: root.route,
                                                     navigationDepth: root.navigationDepth,
@@ -42,18 +50,22 @@ Item {
         // Peers fade in place; deeper routes and back navigation share an axis.
         const direction = previous ? Math.sign(layer.navigationDepth - previous.navigationDepth) : 0;
         const readingDirection = root.LayoutMirroring.enabled ? -1 : 1;
-        layer.enterOffset = direction * readingDirection * Metrics.spacingL;
+        layer.offset = direction * readingDirection * Metrics.spacingL;
         layer.animate = previous !== null;
         currentLayer = layer;
         pendingLayer = null;
         loaded();
         layer.active = true;
         if (previous) {
-            previous.exitOffset = -direction * readingDirection * Metrics.spacingL;
+            previous.offset = -layer.offset;
             previous.animate = true;
-            previous.retired = true;
+            // Keep only the opted-in index page, including its scroll position.
+            if (retainedRoute && previous.route === retainedRoute)
+                retainedLayer = previous;
+            else
+                previous.retired = true;
             previous.active = false;
-            if (!previous.visible)
+            if (previous.retired && !previous.visible)
                 previous.destroy();
         }
     }
@@ -71,8 +83,7 @@ Item {
             required property int navigationDepth
             property bool active: false
             property bool animate: false
-            property real enterOffset: 0
-            property real exitOffset: 0
+            property real offset: 0
             property Component header
             property bool retired: false
             readonly property var page: loader.item
@@ -88,7 +99,7 @@ Item {
             enabled: active
             visible: active || opacity > 0
             opacity: active ? 1 : 0
-            x: active ? 0 : (retired ? exitOffset : enterOffset)
+            x: active ? 0 : offset
             z: active ? 1 : 0
 
             Behavior on opacity {

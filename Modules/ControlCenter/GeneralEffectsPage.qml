@@ -51,7 +51,8 @@ StyledFlickable {
                 stepSize: 1
                 suffix: "%"
                 value: PersonalizationConfig.shellBackgroundOpacity * 100
-                onMoved: value => PersonalizationConfig.setShellBackgroundOpacity(value / 100)
+                onMoved: value => PersonalizationConfig.setShellBackgroundOpacity(value / 100, !pressed)
+                onCommitted: PersonalizationConfig.save()
             }
 
             SettingsRow {

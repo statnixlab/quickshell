@@ -619,12 +619,12 @@ Singleton {
         }
     ]
 
-    function setKeystoneHoverOpenDelay(value) {
-        setValue("keystoneHoverOpenDelay", normalizedBoundedInt(value, 150, 0, 500));
+    function setKeystoneHoverOpenDelay(value, persist = true) {
+        setValue("keystoneHoverOpenDelay", normalizedBoundedInt(value, 150, 0, 500), persist);
     }
 
-    function setKeystoneHoverCloseDelay(value) {
-        setValue("keystoneHoverCloseDelay", normalizedBoundedInt(value, 250, 0, 600));
+    function setKeystoneHoverCloseDelay(value, persist = true) {
+        setValue("keystoneHoverCloseDelay", normalizedBoundedInt(value, 250, 0, 600), persist);
     }
 
     function normalizedKeystoneFullItems(raw, excluded) {
@@ -1004,14 +1004,14 @@ Singleton {
         return result;
     }
 
-    function setPanelDimension(panel, key, value) {
+    function setPanelDimension(panel, key, value, persist = true) {
         if (panel !== "keystone" && panel !== "bar")
             return;
         const limits = root[panel + "DimensionLimits"][key];
         if (!limits)
             return;
         setValue(panelDimensionProperty(panel, key), normalizedBoundedInt(value, limits[0], limits[1],
-                                                                          limits[2]));
+                                                                          limits[2]), persist);
     }
 
     function restorePanelDimensions(panel, values) {
@@ -1024,12 +1024,13 @@ Singleton {
         }
     }
 
-    function setValue(propertyName, value) {
+    function setValue(propertyName, value, persist = true) {
         if (root[propertyName] === value)
             return;
 
         root[propertyName] = value;
-        root.save();
+        if (persist)
+            root.save();
     }
 
     function setBannerSource(value) {
@@ -1518,8 +1519,8 @@ Singleton {
         return true;
     }
 
-    function setShellBackgroundOpacity(value) {
-        setValue("shellBackgroundOpacity", normalizedBoundedReal(value, 1, 0, 1));
+    function setShellBackgroundOpacity(value, persist = true) {
+        setValue("shellBackgroundOpacity", normalizedBoundedReal(value, 1, 0, 1), persist);
     }
 
     function setShellBlurEnabled(value) {

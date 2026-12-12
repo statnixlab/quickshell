@@ -184,8 +184,9 @@ Item {
                     to: PersonalizationConfig.keystoneDimensionLimits.edgeSpacing[2]
                     suffix: qsTr(" px")
                     enabled: PersonalizationConfig.keystoneStyle === "pill"
-                    onMoved: value => PersonalizationConfig.setPanelDimension("keystone", "edgeSpacing",
-                                                                              value)
+                    onMoved: value => PersonalizationConfig.setPanelDimension("keystone", "edgeSpacing", value,
+                                                                              !pressed)
+                    onCommitted: PersonalizationConfig.save()
                 }
 
                 GeneralSliderSetting {
@@ -196,7 +197,9 @@ Item {
                     suffix: qsTr(" px")
                     enabled: !PersonalizationConfig.keystoneOverlay
                     onMoved: value => PersonalizationConfig.setPanelDimension("keystone",
-                                                                              "exclusiveZoneOffset", value)
+                                                                              "exclusiveZoneOffset", value,
+                                                                              !pressed)
+                    onCommitted: PersonalizationConfig.save()
                 }
 
                 GeneralSliderSetting {
@@ -207,7 +210,9 @@ Item {
                     from: PersonalizationConfig.keystoneDimensionLimits.thickness[1]
                     to: PersonalizationConfig.keystoneDimensionLimits.thickness[2]
                     suffix: qsTr(" px")
-                    onMoved: value => PersonalizationConfig.setPanelDimension("keystone", "thickness", value)
+                    onMoved: value => PersonalizationConfig.setPanelDimension("keystone", "thickness", value,
+                                                                              !pressed)
+                    onCommitted: PersonalizationConfig.save()
                 }
 
                 GeneralSliderSetting {
@@ -217,7 +222,8 @@ Item {
                     to: PersonalizationConfig.keystoneDimensionLimits.moduleRadius[2]
                     suffix: qsTr(" px")
                     onMoved: value => PersonalizationConfig.setPanelDimension("keystone", "moduleRadius",
-                                                                              value)
+                                                                              value, !pressed)
+                    onCommitted: PersonalizationConfig.save()
                 }
 
                 GeneralSliderSetting {
@@ -227,7 +233,9 @@ Item {
                     to: PersonalizationConfig.keystoneDimensionLimits.iconSize[2]
                     suffix: qsTr(" px")
                     enabled: PersonalizationConfig.keystoneFullDisplay
-                    onMoved: value => PersonalizationConfig.setPanelDimension("keystone", "iconSize", value)
+                    onMoved: value => PersonalizationConfig.setPanelDimension("keystone", "iconSize", value,
+                                                                              !pressed)
+                    onCommitted: PersonalizationConfig.save()
                 }
 
                 GeneralSliderSetting {
@@ -237,7 +245,8 @@ Item {
                     to: PersonalizationConfig.keystoneDimensionLimits.compactLength[2]
                     suffix: qsTr(" px")
                     onMoved: value => PersonalizationConfig.setPanelDimension("keystone", "compactLength",
-                                                                              value)
+                                                                              value, !pressed)
+                    onCommitted: PersonalizationConfig.save()
                 }
 
                 GeneralSliderSetting {
@@ -248,7 +257,8 @@ Item {
                     suffix: qsTr(" px")
                     enabled: PersonalizationConfig.keystoneFullDisplay
                     onMoved: value => PersonalizationConfig.setPanelDimension("keystone", "insetPadding",
-                                                                              value)
+                                                                              value, !pressed)
+                    onCommitted: PersonalizationConfig.save()
                 }
 
                 GeneralSliderSetting {
@@ -258,8 +268,9 @@ Item {
                     to: PersonalizationConfig.keystoneDimensionLimits.itemSpacing[2]
                     suffix: qsTr(" px")
                     enabled: PersonalizationConfig.keystoneFullDisplay
-                    onMoved: value => PersonalizationConfig.setPanelDimension("keystone", "itemSpacing",
-                                                                              value)
+                    onMoved: value => PersonalizationConfig.setPanelDimension("keystone", "itemSpacing", value,
+                                                                              !pressed)
+                    onCommitted: PersonalizationConfig.save()
                 }
 
                 GeneralSliderSetting {
@@ -269,7 +280,9 @@ Item {
                     to: PersonalizationConfig.keystoneDimensionLimits.popupGap[2]
                     suffix: qsTr(" px")
                     enabled: PersonalizationConfig.keystoneFullDisplay
-                    onMoved: value => PersonalizationConfig.setPanelDimension("keystone", "popupGap", value)
+                    onMoved: value => PersonalizationConfig.setPanelDimension("keystone", "popupGap", value,
+                                                                              !pressed)
+                    onCommitted: PersonalizationConfig.save()
                 }
             }
 
@@ -299,7 +312,8 @@ Item {
                     stepSize: 25
                     suffix: qsTr(" ms")
                     enabled: PersonalizationConfig.effectiveKeystoneHoverAction !== "none"
-                    onMoved: value => PersonalizationConfig.setKeystoneHoverOpenDelay(value)
+                    onMoved: value => PersonalizationConfig.setKeystoneHoverOpenDelay(value, !pressed)
+                    onCommitted: PersonalizationConfig.save()
                 }
 
                 GeneralSliderSetting {
@@ -310,7 +324,8 @@ Item {
                     stepSize: 25
                     suffix: qsTr(" ms")
                     enabled: PersonalizationConfig.effectiveKeystoneHoverAction !== "none"
-                    onMoved: value => PersonalizationConfig.setKeystoneHoverCloseDelay(value)
+                    onMoved: value => PersonalizationConfig.setKeystoneHoverCloseDelay(value, !pressed)
+                    onCommitted: PersonalizationConfig.save()
                 }
 
                 SearchSelectSettingRow {

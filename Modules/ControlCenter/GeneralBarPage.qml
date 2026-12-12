@@ -188,7 +188,9 @@ StyledFlickable {
                 to: PersonalizationConfig.barDimensionLimits.exclusiveZoneOffset[2]
                 suffix: qsTr(" px")
                 enabled: !PersonalizationConfig.barOverlay
-                onMoved: value => PersonalizationConfig.setPanelDimension("bar", "exclusiveZoneOffset", value)
+                onMoved: value => PersonalizationConfig.setPanelDimension("bar", "exclusiveZoneOffset", value,
+                                                                          !pressed)
+                onCommitted: PersonalizationConfig.save()
             }
 
             GeneralSliderSetting {
@@ -197,7 +199,9 @@ StyledFlickable {
                 from: PersonalizationConfig.barDimensionLimits.innerPadding[1]
                 to: PersonalizationConfig.barDimensionLimits.innerPadding[2]
                 suffix: qsTr(" px")
-                onMoved: value => PersonalizationConfig.setPanelDimension("bar", "innerPadding", value)
+                onMoved: value => PersonalizationConfig.setPanelDimension("bar", "innerPadding", value,
+                                                                          !pressed)
+                onCommitted: PersonalizationConfig.save()
             }
 
             GeneralSliderSetting {
@@ -206,7 +210,9 @@ StyledFlickable {
                 from: PersonalizationConfig.barDimensionLimits.insetPadding[1]
                 to: PersonalizationConfig.barDimensionLimits.insetPadding[2]
                 suffix: qsTr(" px")
-                onMoved: value => PersonalizationConfig.setPanelDimension("bar", "insetPadding", value)
+                onMoved: value => PersonalizationConfig.setPanelDimension("bar", "insetPadding", value,
+                                                                          !pressed)
+                onCommitted: PersonalizationConfig.save()
             }
 
             GeneralSliderSetting {
@@ -216,7 +222,9 @@ StyledFlickable {
                 from: PersonalizationConfig.barDimensionLimits.lengthPadding[1]
                 to: PersonalizationConfig.barDimensionLimits.lengthPadding[2]
                 suffix: qsTr(" px")
-                onMoved: value => PersonalizationConfig.setPanelDimension("bar", "lengthPadding", value)
+                onMoved: value => PersonalizationConfig.setPanelDimension("bar", "lengthPadding", value,
+                                                                          !pressed)
+                onCommitted: PersonalizationConfig.save()
             }
 
             GeneralSliderSetting {
@@ -225,7 +233,9 @@ StyledFlickable {
                 from: PersonalizationConfig.barDimensionLimits.moduleRadius[1]
                 to: PersonalizationConfig.barDimensionLimits.moduleRadius[2]
                 suffix: qsTr(" px")
-                onMoved: value => PersonalizationConfig.setPanelDimension("bar", "moduleRadius", value)
+                onMoved: value => PersonalizationConfig.setPanelDimension("bar", "moduleRadius", value,
+                                                                          !pressed)
+                onCommitted: PersonalizationConfig.save()
             }
         }
 
